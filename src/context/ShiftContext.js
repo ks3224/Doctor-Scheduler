@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 
-const API_BASE = process.env.REACT_APP_API_URL || '';
+import { API_BASE } from '../api';
 
 const ShiftContext = createContext(null);
 

@@ -1,9 +1,47 @@
+require('dotenv').config({ path: require('path').join(__dirname, '../.env') });
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
 
 const app = express();
+
+// Node global fetch is available in Node 18+. Warn if missing so developers can add a polyfill.
+if (typeof fetch === 'undefined') {
+  console.warn('⚠️ global.fetch is not available. Please run Node v18+ or install a fetch polyfill (e.g., node-fetch). OpenAI calls may fail.');
+}
+
 const PORT = process.env.PORT || 3001;
+
+// Helper: read multiple env name aliases and strip surrounding quotes
+function getEnv(...names) {
+  for (const n of names) {
+    let v = process.env[n];
+    if (!v) continue;
+    v = String(v).trim();
+    if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+      v = v.slice(1, -1);
+    }
+    if (v) return v;
+  }
+  return '';
+}
+
+const GPT_KEY = getEnv('GPT_KEY', 'OPENAI_API_KEY', 'OPENAI_KEY');
+const AZURE_ENDPOINT = getEnv('AZURE_OPENAI_ENDPOINT', 'AZURE_OPENAI_URL', 'AZURE_OPENAI_CHAT_URL', 'AZURE_ENDPOINT', 'AZURE_OPENAI_CHAT');
+const AZURE_KEY = getEnv('AZURE_OPENAI_KEY', 'AZURE_KEY');
+const AZURE_DEPLOYMENT = getEnv('AZURE_OPENAI_DEPLOYMENT', 'AZURE_DEPLOYMENT', 'AZURE_DEPLOYMENT_NAME');
+const AZURE_API_VERSION = getEnv('AZURE_OPENAI_API_VERSION') || '2023-10-01-preview';
+
+let AI_PROVIDER = null;
+if (AZURE_ENDPOINT && AZURE_KEY && AZURE_DEPLOYMENT) {
+  AI_PROVIDER = 'azure';
+  console.log(`✅ Using Azure OpenAI at ${AZURE_ENDPOINT} (deployment=${AZURE_DEPLOYMENT})`);
+} else if (GPT_KEY) {
+  AI_PROVIDER = 'openai';
+  console.log('✅ Using OpenAI API (api.openai.com)');
+} else {
+  console.warn('⚠️ Chatbot not configured: set GPT_KEY/OPENAI_API_KEY or Azure variables (AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_KEY, AZURE_OPENAI_DEPLOYMENT). Chat endpoints will return 503.');
+}
 
 app.use(cors());
 app.use(express.json());
@@ -131,8 +169,189 @@ app.get('/api/chat/channel/:id/messages', (req, res) => {
   res.json(messages);
 });
 
+// AI chatbot – uses GPT key from .env (server-side only)
+const WELLBEING_SYSTEM = `You are a supportive wellbeing buddy for NHS healthcare workers in the ShiftBuddy app. You help with:
+- Shift fatigue, breaks, and rest
+- Difficult events and decompression
+- Practical tips (hydration, meals, sleep around shifts)
+- Signposting to professional support (OH, EAP, Practitioner Health) when needed
+Keep replies concise, warm, and actionable. Do not give medical or mental health diagnoses. If someone seems in crisis, encourage them to reach out to a colleague, manager, or professional support.`;
+
+app.post('/api/chat/ai', async (req, res) => {
+  console.log('Received /api/chat/ai request from', req.ip);
+  if (!AI_PROVIDER) {
+    console.warn('Received AI request but no provider is configured');
+    return res.status(503).json({ error: 'Chatbot not configured', reply: null });
+  }
+  const { messages: bodyMessages } = req.body || {};
+  const messages = Array.isArray(bodyMessages) ? bodyMessages : [];
+  const lastUser = messages.filter((m) => m.role === 'user').pop();
+  if (!lastUser || typeof lastUser.content !== 'string') {
+    return res.status(400).json({ error: 'Missing or invalid messages', reply: null });
+  };
+
+  const apiMessages = [
+    { role: 'system', content: WELLBEING_SYSTEM },
+    ...messages.map((m) => ({ role: m.role, content: String(m.content) })),
+  ];
+
+  try {
+    // Add a timeout to avoid long hangs
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+
+    // Build provider-specific request
+    let fetchUrl;
+    let headers = { 'Content-Type': 'application/json' };
+    let bodyPayload = {};
+
+    if (AI_PROVIDER === 'azure') {
+      // Support Microsoft Foundry / custom Azure paths.
+      // If a full chat URL is provided via AZURE_OPENAI_CHAT_URL, use it (supports {deployment} placeholder).
+      const AZURE_CHAT_URL = process.env.AZURE_OPENAI_CHAT_URL || '';
+      if (AZURE_CHAT_URL) {
+        fetchUrl = AZURE_CHAT_URL.replace('{deployment}', encodeURIComponent(AZURE_DEPLOYMENT));
+      } else if (AZURE_ENDPOINT.includes('/api/projects')) {
+        // Foundry-style endpoint (e.g. https://.../api/projects/<project>) -> append OpenAI path
+        fetchUrl = `${AZURE_ENDPOINT.replace(/\/$/, '')}/openai/deployments/${encodeURIComponent(AZURE_DEPLOYMENT)}/chat/completions?api-version=${AZURE_API_VERSION}`;
+      } else {
+        // Standard Azure OpenAI endpoint (resource.openai.azure.com)
+        fetchUrl = `${AZURE_ENDPOINT.replace(/\/$/, '')}/openai/deployments/${encodeURIComponent(AZURE_DEPLOYMENT)}/chat/completions?api-version=${AZURE_API_VERSION}`;
+      }
+      headers['api-key'] = AZURE_KEY.trim();
+      bodyPayload = {
+        messages: apiMessages,
+        max_tokens: 512,
+        temperature: 0.7,
+      };
+      console.log('Calling Azure OpenAI endpoint:', fetchUrl.replace(/(=[^&]+)/, '=<redacted>'));
+    } else {
+      fetchUrl = 'https://api.openai.com/v1/chat/completions';
+      headers['Authorization'] = `Bearer ${GPT_KEY.trim()}`;
+      bodyPayload = {
+        model: 'gpt-4o-mini',
+        messages: apiMessages,
+        max_tokens: 512,
+        temperature: 0.7,
+      };
+      console.log('Calling OpenAI API (masked key, first 6 chars):', GPT_KEY ? `${GPT_KEY.slice(0,6)}...` : 'missing');
+    }
+
+    const response = await fetch(fetchUrl, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(bodyPayload),
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+
+    let data;
+    try {
+      data = await response.json();
+    } catch (jsonErr) {
+      console.error('Provider returned non-JSON response:', jsonErr);
+      return res.status(502).json({ error: 'Invalid response from AI provider', reply: null });
+    }
+
+    console.log('AI provider response status:', response.status);
+    if (!response.ok) {
+      const errMsg = data.error?.message || data.error?.code || 'AI provider request failed';
+      console.warn('AI provider error:', errMsg);
+      return res.status(response.status >= 500 ? 502 : 400).json({ error: errMsg, reply: null });
+    }
+
+    // Azure and OpenAI both return choices[0].message.content in chat completions
+    const reply = data.choices?.[0]?.message?.content ?? data.choices?.[0]?.message?.content ?? null;
+    if (reply == null) {
+      console.warn('AI provider returned no message content');
+      return res.status(502).json({ error: 'No reply from model', reply: null });
+    }
+    res.json({ reply });
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      console.error('AI request aborted (timeout)');
+      return res.status(504).json({ error: 'AI request timed out', reply: null });
+    }
+    console.error('Chatbot error:', err);
+    res.status(502).json({ error: 'Chatbot temporarily unavailable', reply: null });
+  }
+});
+
 app.post('/api/difficult-event/start', (req, res) => {
   res.json({ pauseSuggested: true, decompressionSlot: 'in 15 min' });
+});
+
+// Diagnostic: report which AI provider and masked config will be used
+app.get('/api/chat/provider', (req, res) => {
+  const mask = (s, keep = 6) => (!s ? '' : `${String(s).slice(0, keep)}...${String(s).slice(-4)}`);
+  return res.json({
+    provider: AI_PROVIDER,
+    azure_endpoint: mask(AZURE_ENDPOINT, 20),
+    azure_deployment: AZURE_DEPLOYMENT || null,
+    has_azure_key: !!AZURE_KEY,
+    openai_key_mask: GPT_KEY ? mask(GPT_KEY) : null,
+  });
+});
+
+// Test route to check OpenAI connectivity without relying on the chat flow
+app.get('/api/chat/test-openai', async (req, res) => {
+  console.log('Received /api/chat/test-openai request from', req.ip);
+  if (!AI_PROVIDER) {
+    console.warn('Received OpenAI test request but no AI provider configured');
+    return res.status(503).json({ error: 'Chatbot not configured' });
+  }
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+
+    let fetchUrl;
+    let headers = { 'Content-Type': 'application/json' };
+    let bodyPayload = {};
+
+    if (AI_PROVIDER === 'azure') {
+      fetchUrl = `${AZURE_ENDPOINT.replace(/\/$/, '')}/openai/deployments/${encodeURIComponent(AZURE_DEPLOYMENT)}/chat/completions?api-version=${AZURE_API_VERSION}`;
+      headers['api-key'] = AZURE_KEY.trim();
+      bodyPayload = { messages: [{ role: 'user', content: 'Ping' }], max_tokens: 10, temperature: 0.0 };
+      console.log('Calling Azure OpenAI test endpoint:', fetchUrl);
+    } else {
+      fetchUrl = 'https://api.openai.com/v1/chat/completions';
+      headers['Authorization'] = `Bearer ${GPT_KEY.trim()}`;
+      bodyPayload = { model: 'gpt-4o-mini', messages: [{ role: 'user', content: 'Ping' }], max_tokens: 10, temperature: 0.0 };
+      console.log('Calling OpenAI test endpoint');
+    }
+
+    const response = await fetch(fetchUrl, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(bodyPayload),
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+
+    let data;
+    try {
+      data = await response.json();
+    } catch (err) {
+      console.error('AI test: non-JSON response', err);
+      return res.status(502).json({ error: 'Invalid response from AI provider' });
+    }
+
+    if (!response.ok) {
+      console.warn('AI test failed:', data.error?.message || data.error);
+      return res.status(response.status >= 500 ? 502 : 400).json({ error: data.error?.message || 'AI provider error' });
+    }
+
+    const reply = data.choices?.[0]?.message?.content ?? null;
+    res.json({ success: true, reply });
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      console.error('AI test aborted (timeout)');
+      return res.status(504).json({ error: 'AI request timed out' });
+    }
+    console.error('AI test error:', err);
+    res.status(502).json({ error: 'AI request failed' });
+  }
 });
 
 app.post('/api/difficult-event/checkin', (req, res) => {
@@ -157,10 +376,42 @@ app.post('/api/reflection/drained', (req, res) => {
   res.json({ saved: true, level });
 });
 
+// API 404 handler — return JSON for unknown /api routes instead of falling back to static HTML
+app.use('/api', (req, res, next) => {
+  // If a previous route matched, this won't run. This only runs for unmatched /api/*
+  if (!res.headersSent) {
+    return res.status(404).json({ error: 'API endpoint not found' });
+  }
+  return next();
+});
+
+// General error handler for API routes — returns JSON on errors
+app.use((err, req, res, next) => {
+  console.error('Unhandled server error:', err);
+  if (req.path && req.path.startsWith('/api')) {
+    if (!res.headersSent) return res.status(500).json({ error: 'Internal server error' });
+  }
+  return next(err);
+});
+
 // Serve React build in production
 if (process.env.NODE_ENV === 'production') {
   app.use(express.static(path.join(__dirname, '../build')));
   app.get('*', (req, res) => res.sendFile(path.join(__dirname, '../build', 'index.html')));
 }
 
-app.listen(PORT, () => console.log(`ShiftBuddy API running on http://localhost:${PORT}`));
+// Start server and handle listen errors (e.g., port already in use)
+const server = app.listen(PORT, () => console.log(`ShiftBuddy API running on http://localhost:${PORT}`));
+
+server.on('error', (err) => {
+  if (err && err.code === 'EADDRINUSE') {
+    console.error(`\nERROR: Port ${PORT} is already in use.\n` +
+      `• Stop the process using that port (Windows: use ` +
+      `"netstat -ano | findstr :${PORT}" to find the PID, then "taskkill /PID <pid> /F").\n` +
+      `• Or run on a different port: "PORT=3002 npm run server" (Windows PowerShell: $env:PORT=3002; npm run server).\n` +
+      `• Or free it quickly: "npx kill-port ${PORT}".\n`);
+    process.exit(1);
+  }
+  console.error('Server error:', err);
+  process.exit(1);
+});

@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import './SwapPage.css';
 
-const API_BASE = process.env.REACT_APP_API_URL || '';
+import { API_BASE } from '../api';
+
 
 const formatDate = (str) => {
   const d = new Date(str);

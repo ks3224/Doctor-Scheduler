@@ -74,6 +74,30 @@ shiftbuddy/
 - **Layout:** Max-width 480px, bottom nav (ShiftBuddy + Today, Swap, Chat, More), smooth route transitions (Framer Motion).
 - **Accessibility:** Focus styles, semantic HTML, ARIA where needed.
 
+## Chatbot API key ⚙️
+
+- The server-side AI chatbot requires an OpenAI-compatible key. Create a `.env` file in the project root (next to `package.json`) and set `GPT_KEY` or `OPENAI_API_KEY`:
+
+```text
+# .env
+GPT_KEY=sk-...   # or OPENAI_API_KEY=sk-...
+```
+
+- Optionally set `REACT_APP_API_URL` (client) if your API is hosted on a different domain. In development the React proxy (`http://localhost:3001`) is used by default.
+
+### Azure / Microsoft Foundry
+If you host your model via Azure OpenAI / Microsoft Foundry, set the following environment variables in `.env` (either this or `GPT_KEY`/`OPENAI_API_KEY`):
+
+```
+AZURE_OPENAI_ENDPOINT=https://<your-resource>.openai.azure.com
+AZURE_OPENAI_KEY=<your-azure-key>
+AZURE_OPENAI_DEPLOYMENT=<deployment-name>
+```
+
+The server will use Azure when all three Azure variables are present; otherwise it falls back to the OpenAI API using `GPT_KEY` or `OPENAI_API_KEY`.
+
+If the key is missing, the server will start but `/api/chat/ai` will return 503 and you'll see a console warning explaining how to configure the key.
+
 ## Licence
 
 Private / internal use. Aligns with NHS and professional-body guidance; does not replace professional support (OH, EAP, etc.).
