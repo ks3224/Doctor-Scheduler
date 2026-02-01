@@ -1,0 +1,119 @@
+.shift-card {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0,94,184,0.08));
+  border: 1px solid var(--grey4);
+}
+
+.shift-card--night {
+  background: linear-gradient(135deg, var(--nhs-blue-dark) 0%, var(--nhs-blue) 100%);
+  color: var(--on-blue);
+  border-color: transparent;
+}
+
+.shift-card--night .shift-card__title,
+.shift-card--night .shift-card__time,
+.shift-card--night .shift-card__block-time,
+.shift-card--night .shift-card__block-label {
+  color: var(--on-blue);
+}
+
+.shift-card--night .shift-card__badge {
+  background: rgba(245, 240, 230, 0.25);
+  color: var(--on-blue);
+}
+
+.shift-card--loading {
+  min-height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shift-card__skeleton {
+  width: 80%;
+  height: 24px;
+  background: var(--grey4);
+  border-radius: 8px;
+  animation: skeleton 1.2s ease-in-out infinite;
+}
+
+@keyframes skeleton {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+.shift-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.shift-card__title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--text);
+}
+
+.shift-card__badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: var(--grey4);
+  color: var(--nhs-blue);
+}
+
+.shift-card__times {
+  margin-bottom: 16px;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+}
+
+.shift-card__dash {
+  margin: 0 4px;
+}
+
+.shift-card__hours {
+  margin-left: 6px;
+  font-size: 0.9rem;
+  color: var(--grey2);
+}
+
+.shift-card__blocks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.shift-card__block {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--grey4);
+  font-size: 0.95rem;
+}
+
+.shift-card__block:last-child {
+  border-bottom: none;
+}
+
+.shift-card__block-time {
+  flex-shrink: 0;
+  font-weight: 600;
+  color: var(--nhs-blue);
+  min-width: 80px;
+}
+
+.shift-card--night .shift-card__block-time {
+  color: rgba(255,255,255,0.95);
+}
+
+.shift-card__block-label {
+  color: var(--text);
+}

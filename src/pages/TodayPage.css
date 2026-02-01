@@ -1,0 +1,219 @@
+.today-page {
+  padding-bottom: 24px;
+}
+
+.today-section {
+  margin-top: 24px;
+}
+
+.today-section__head {
+  margin-bottom: 16px;
+}
+
+.today-section__title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 4px 0;
+}
+
+.today-section__subtitle {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.today-empty {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  padding: 20px;
+  background: var(--grey5);
+  border-radius: 12px;
+  margin: 0 0 16px 0;
+  text-align: center;
+}
+
+.today-chaos-btn {
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  margin-top: 16px;
+  background: transparent;
+  border: 1px dashed var(--grey3);
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.today-chaos-btn:hover {
+  border-color: var(--grey2);
+  color: var(--text);
+}
+
+.today-actions {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.today-difficult-btn {
+  display: block;
+  width: 100%;
+  padding: 14px 18px;
+  background: var(--grey5);
+  border: 1px solid var(--grey4);
+  border-radius: 10px;
+  color: var(--nhs-blue);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.today-difficult-btn:hover {
+  background: var(--grey4);
+  border-color: var(--grey3);
+}
+
+.today-drained-btn {
+  display: block;
+  width: 100%;
+  padding: 12px 18px;
+  background: var(--surface);
+  border: 1px solid var(--grey4);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.today-drained-btn:hover {
+  border-color: var(--nhs-blue-light);
+  box-shadow: 0 0 0 2px rgba(0,94,184,0.08);
+}
+
+/* Modals */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 20px;
+  backdrop-filter: blur(2px);
+}
+
+.modal-content {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 24px;
+  max-width: 360px;
+  width: 100%;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+}
+
+.modal-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 12px 0;
+}
+
+.modal-text {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  margin: 0 0 20px 0;
+  line-height: 1.45;
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-btn {
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.modal-btn:active {
+  transform: scale(0.98);
+}
+
+.modal-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.modal-btn--primary {
+  background: var(--nhs-blue);
+  color: var(--on-blue);
+}
+
+.modal-btn--primary:hover:not(:disabled) {
+  background: var(--nhs-blue-dark);
+}
+
+.modal-btn--secondary {
+  background: var(--grey4);
+  color: var(--text);
+}
+
+.modal-btn--secondary:hover {
+  background: var(--grey3);
+}
+
+.modal-btn--ghost {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.modal-btn--ghost:hover {
+  color: var(--text);
+}
+
+.drained-scale {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.drained-scale__btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--grey3);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.drained-scale__btn:hover {
+  border-color: var(--nhs-blue-light);
+}
+
+.drained-scale__btn--active {
+  background: var(--nhs-blue);
+  border-color: var(--nhs-blue);
+  color: var(--on-blue);
+}

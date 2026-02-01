@@ -1,70 +1,79 @@
-# Getting Started with Create React App
+# ShiftBuddy
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Personal day-structuring and wellbeing app built specifically for NHS healthcare workers. It sits on top of their rota/Outlook calendar and helps them get through real shifts more safely and sanely.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- **Shift-Aware Daily Planner** — Today’s shift (start/end, handover, clinics/theatre, on-call) with suggested breaks, micro-breaks, meals and movement. Accept, move, or dismiss suggestions.
+- **HCW-Specific Break & Wellbeing** — NHS/RCN/BMA guidance: no >6h without a proper break; night-mode rules (3 × 30-min breaks, hydration, early caffeine). Suggestion cards explain why.
+- **Flexible, User-Controlled Plan** — “Today is chaos” to clear or keep one essential break. The app never locks the rota; you’re in control.
+- **Friendly Notifications** — Supportive prompts and end-of-shift “How drained do you feel (1–5)?” for fatigue pattern building.
+- **Difficult Event Support** — “Something difficult happened” flow: immediate pause, decompression break, end-of-shift check-in, signposting (OH, EAP, Practitioner Health), 48-hour follow-up reminder.
+- **Fatigue & Long-Shift Guardrails** — Pattern detection and on-shift prompts; “too tired to drive?” check; weekly view warning.
+- **Shift-Swap Helper** — Upcoming shifts with fatigue flags; colleagues open to swap (mock). Wellbeing-aware front to e-rostering.
+- **Peer Chat** — Channels (e.g. Night Shift Crew, On-Call Mess) with wellbeing templates to encourage breaks and hydration.
 
-### `npm start`
+## Tech Stack
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- **Frontend:** React 19, React Router 7, Framer Motion
+- **Backend:** Node.js + Express (mock API; ready for Outlook/rota integration)
+- **Layout:** Portrait-optimised, mobile-first; NHS blues styling; bottom navbar
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Getting Started
 
-### `npm test`
+### Prerequisites
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- Node.js 18+
 
-### `npm run build`
+### Install and run
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+1. **Install dependencies**
+   ```bash
+   npm install
+   cd server && npm install && cd ..
+   ```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+2. **Start the API server** (optional; app works with fallback data if server is not running)
+   ```bash
+   npm run server
+   ```
+   API runs at [http://localhost:3001](http://localhost:3001).
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+3. **Start the React app**
+   ```bash
+   npm start
+   ```
+   App runs at [http://localhost:3000](http://localhost:3000). Use a narrow viewport or device for portrait layout.
 
-### `npm run eject`
+### Scripts
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+- `npm start` — Run React dev server (port 3000)
+- `npm run server` — Run API server (port 3001)
+- `npm run build` — Production build
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Project Structure
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```
+shiftbuddy/
+├── public/
+├── server/           # Express API (mock rota, suggestions, chat, difficult event)
+├── src/
+│   ├── components/   # ShiftCard, SuggestionCard, FatigueBanner, BottomNav
+│   ├── context/     # ShiftContext (shift + suggestions state)
+│   ├── pages/       # Today, Difficult Event, Swap, Chat, More
+│   ├── theme.js     # NHS colours and spacing
+│   ├── App.js       # Router, layout, bottom nav
+│   └── index.js
+├── package.json
+└── README.md
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## Design
 
-## Learn More
+- **Colours:** NHS blue (#005EB8), dark/light variants, grey neutrals, success/warning/error.
+- **Layout:** Max-width 480px, bottom nav (ShiftBuddy + Today, Swap, Chat, More), smooth route transitions (Framer Motion).
+- **Accessibility:** Focus styles, semantic HTML, ARIA where needed.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Licence
 
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Private / internal use. Aligns with NHS and professional-body guidance; does not replace professional support (OH, EAP, etc.).

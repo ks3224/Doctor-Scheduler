@@ -1,0 +1,127 @@
+.more-page {
+  padding-bottom: 32px;
+}
+
+.more-section {
+  margin-top: 28px;
+}
+
+.more-section-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 12px 0;
+}
+
+.more-theme-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--grey4);
+  border-radius: 12px;
+}
+
+.more-theme-label {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.more-theme-toggle {
+  flex-shrink: 0;
+  padding: 4px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.more-theme-toggle__track {
+  display: block;
+  width: 48px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--grey4);
+  position: relative;
+  transition: background 0.25s ease;
+}
+
+.more-theme-toggle:hover .more-theme-toggle__track {
+  background: var(--grey3);
+}
+
+.more-theme-toggle__thumb {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--on-blue);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 0.25s ease;
+}
+
+.more-theme-toggle__thumb--on {
+  transform: translateX(20px);
+}
+
+.more-theme-toggle[aria-pressed="true"] .more-theme-toggle__track {
+  background: var(--nhs-blue);
+}
+
+.more-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
+  border-radius: 12px;
+  border: 1px solid var(--grey4);
+  overflow: hidden;
+}
+
+.more-list li {
+  border-bottom: 1px solid var(--grey4);
+}
+
+.more-list li:last-child {
+  border-bottom: none;
+}
+
+.more-link {
+  display: block;
+  padding: 16px 18px;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--nhs-blue);
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.more-link:hover {
+  background: var(--grey5);
+}
+
+.more-text {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.more-footer {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--grey4);
+}
+
+.more-footer-text {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin: 0;
+  text-align: center;
+}

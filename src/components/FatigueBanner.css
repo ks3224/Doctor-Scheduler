@@ -1,0 +1,49 @@
+.fatigue-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, var(--beige-light) 0%, var(--beige-warm) 100%);
+  border: 1px solid var(--warning);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(255,184,28,0.15);
+}
+
+.fatigue-banner__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.fatigue-banner__icon {
+  font-size: 1.2rem;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+.fatigue-banner__text {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.fatigue-banner__dismiss {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: rgba(0,0,0,0.06);
+  border-radius: 50%;
+  font-size: 1.2rem;
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.fatigue-banner__dismiss:hover {
+  background: rgba(0,0,0,0.1);
+  color: var(--text);
+}

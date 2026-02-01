@@ -1,0 +1,131 @@
+.suggestion-card {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 1px solid var(--grey4);
+  box-shadow: 0 1px 3px rgba(0,94,184,0.06);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.suggestion-card:focus-within {
+  border-color: var(--nhs-blue-light);
+  box-shadow: 0 0 0 2px rgba(0,94,184,0.15);
+}
+
+.suggestion-card--break {
+  border-left: 4px solid var(--nhs-blue);
+}
+
+.suggestion-card--micro {
+  border-left: 4px solid var(--nhs-aqua);
+}
+
+.suggestion-card--meal {
+  border-left: 4px solid var(--success);
+}
+
+.suggestion-card--movement {
+  border-left: 4px solid var(--nhs-sky);
+}
+
+.suggestion-card--accepted {
+  background: var(--grey5);
+  border-left-color: var(--success);
+}
+
+.suggestion-card__main {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.suggestion-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.suggestion-card__type {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--nhs-blue);
+}
+
+.suggestion-card__time {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.suggestion-card__label {
+  margin: 0 0 8px 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.suggestion-card__reason {
+  margin: 8px 0 0 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.suggestion-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--grey4);
+}
+
+.suggestion-card__btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.suggestion-card__btn:active {
+  transform: scale(0.98);
+}
+
+.suggestion-card__btn--accept {
+  background: var(--nhs-blue);
+  color: var(--on-blue);
+  border: none;
+}
+
+.suggestion-card__btn--accept:hover {
+  background: var(--nhs-blue-dark);
+}
+
+.suggestion-card__btn--dismiss {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--grey3);
+}
+
+.suggestion-card__btn--dismiss:hover {
+  color: var(--text);
+  border-color: var(--grey2);
+}
+
+.suggestion-card__accepted-label {
+  font-size: 0.85rem;
+  color: var(--success);
+  font-weight: 600;
+}

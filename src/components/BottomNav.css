@@ -1,0 +1,28 @@
+.nav-brand {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--nhs-blue);
+  padding: 0 6px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (min-width: 380px) {
+  .nav-brand {
+    font-size: 0.75rem;
+    padding: 0 8px;
+  }
+}
+
+.nav-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
